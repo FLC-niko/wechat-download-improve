@@ -265,9 +265,11 @@ object WeReadWebAuth {
             kotlinx.coroutines.runBlocking {
                 WebhookNotifier.pushQrcode(
                     qrPng,
-                    "请使用微信扫码登录微信读书（过期后可打开刷新页重新获取）",
+                    "【渠道：Web 端】请使用微信扫码登录微信读书 Web 通道（过期后可打开刷新页重新获取）",
                     fileName = "weread_web_${vid}.png",
                     localFileAvailable = true,
+                    title = "【Web 端】微信读书登录二维码",
+                    heading = "请扫码登录微信读书（Web 端通道）",
                     targetUrl = webLoginRefreshPageUrl(vid),
                 )
             }.anySuccess
@@ -748,7 +750,7 @@ object WeReadWebAuth {
     fun startLogin(
         targetVid: String? = null,
         requireNotification: Boolean = false,
-        message: String = "请使用微信扫码登录微信读书（公众号采集回退通道）",
+        message: String = "【渠道：Web 端】请使用微信扫码登录微信读书 Web 通道（公众号采集回退通道）",
     ): Boolean {
         val (uid, scanUrl) = createLogin() ?: return false
         val qrFileName = targetVid?.let { "weread_web_${it}.png" } ?: "weread_web_qrcode.png"
@@ -770,6 +772,8 @@ object WeReadWebAuth {
                     message,
                     fileName = qrFileName,
                     localFileAvailable = localFileAvailable,
+                    title = "【Web 端】微信读书登录二维码",
+                    heading = "请扫码登录微信读书（Web 端通道）",
                 )
             }
             if (!delivery.anySuccess) {

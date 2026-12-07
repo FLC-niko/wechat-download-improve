@@ -96,9 +96,11 @@ object WeReadEinkLoginCoordinator {
                         val delivery = runBlocking {
                             WebhookNotifier.pushQrcode(
                                 imageBytes = png,
-                                message = "请使用微信扫码登录微信读书 E-Ink 通道",
+                                message = "【渠道：E-Ink 墨水屏端】请使用微信摄像头直接扫码登录微信读书 E-Ink 通道（不支持相册选图识别）",
                                 fileName = "weread_eink_qrcode.png",
                                 localFileAvailable = localFileAvailable,
+                                title = "【E-Ink 墨水屏端】微信读书登录二维码",
+                                heading = "请扫码登录微信读书（E-Ink 墨水屏通道）",
                             )
                         }
 
