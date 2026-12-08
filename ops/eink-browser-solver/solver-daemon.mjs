@@ -20,6 +20,23 @@ const PORT = parseInt(process.env.SOLVER_PORT || "9991", 10);
 const DEBUG_PORT = parseInt(process.env.SOLVER_DEBUG_PORT || "9333", 10);
 const CLIP_URL = process.env.CLIP_URL || "http://127.0.0.1:9993/pick";
 const SK = (process.env.SOLVER_SK || "").trim();
+// 本机直连改写：求解链路不再单点依赖公网 Cloudflare 隧道（site_url）。
+// entry_url 指向 PUBLIC_ENTRY_HOST 时改写为 LOCAL_ENTRY_BASE（默认本机 Ktor 8001，
+// 与公网入口同一服务同一页面）。置 LOCAL_ENTRY_BASE="" 可关闭改写。
+const LOCAL_ENTRY_BASE = (process.env.LOCAL_ENTRY_BASE || "http://127.0.0.1:8001").replace(/\/+$/, "");
+const PUBLIC_ENTRY_HOST = process.env.PUBLIC_ENTRY_HOST || "einkrecovery.989gdut989.dpdns.org";
+const rewriteEntryToLocal = (u) => {
+  if (!LOCAL_ENTRY_BASE || !u) return u;
+  try {
+    const parsed = new URL(String(u));
+    if (parsed.hostname !== PUBLIC_ENTRY_HOST) return u;
+    const local = new URL(parsed.pathname + parsed.search, LOCAL_ENTRY_BASE);
+    log(`entry_url -> local: ${local.toString()}`);
+    return local.toString();
+  } catch {
+    return u;
+  }
+};
 const CHROME = process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PROFILE_DIR = process.env.CHROME_PROFILE || "/tmp/eink-solver-chrome";
@@ -910,6 +927,7 @@ const server = http.createServer((req, res) => {
         send(400, { ok: false, error: "entry_url required" });
         return;
       }
+      payload.entry_url = rewriteEntryToLocal(payload.entry_url);
       if (queue.length >= 3) {
         send(503, { ok: false, error: "overloaded" });
         return;
